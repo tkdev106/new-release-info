@@ -14,7 +14,7 @@
 ## 構成
 
 - アプリ: Kotlin、Jetpack Compose、WorkManager、OkHttp
-- おすすめの中継: `server/`（Cloudflare Workers）。AI の API キーをアプリに入れないために、AI への問い合わせはこの中継を通しています。使う AI は差し替えられる作りにしていて、今は Gemini を使っています。詳しくは [`server/README.md`](server/README.md) を参照してください
+- サーバ: `server/`（Cloudflare Workers）。おすすめのアーティストを AI に問い合わせるときは、アプリから直接ではなく、このサーバを経由します。AI の API キーをアプリに持たせないためです。使う AI は差し替えられる作りにしていて、今は Gemini を使っています。詳しくは [`server/README.md`](server/README.md) を参照してください
 
 ## ビルド
 
@@ -31,7 +31,7 @@ APK は `app/build/outputs/apk/debug/app-debug.apk` に出力されます。push
 
 ```bash
 ./gradlew testDebugUnitTest   # アプリの単体テスト
-cd server && npm test         # 中継のテスト
+cd server && npm test         # サーバのテスト
 ```
 
 `CheckerTest` は実際の Apple のカタログ API に問い合わせます。
