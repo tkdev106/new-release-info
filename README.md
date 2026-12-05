@@ -1,29 +1,37 @@
 # new-release-info
 
-新譜通知 Android アプリ「New Releases」。
+登録したアーティストの新譜を通知してくれる Android アプリ「New Releases」です。
+アルバム・EP・シングルに加えて、発売予定の作品も通知します。
 
-登録したアーティストの新譜（アルバム・EP・シングル、発売予定を含む）を通知する Android アプリ。
+## 機能
 
-- 新譜データ: Apple の公開カタログ API（iTunes Search API、日本ストア）。6時間おきに端末内でチェック
-- アーティスト登録: 名前で検索、または「よく聴く」タブ（音楽アプリの再生中情報から集計。通知へのアクセス権が必要）
-- ホーム画面ウィジェット（Jetpack Glance）
-- データはすべて端末内（`files/state.json`）に保存
+- 新譜のチェック: Apple の公開カタログ（iTunes Search API）を6時間おきに端末内で確認します
+- アーティストの登録: 名前で検索するほか、「よく聴く」タブから登録できます。よく聴くアーティストは、音楽アプリの再生中の情報から集計しています（通知へのアクセスの許可が必要です）
+- おすすめのアーティスト: 登録したアーティストをもとに、好みに合いそうなアーティストを AI が提案します。提案された名前は Apple のカタログで実在を確かめ、見つかったものだけを表示します。更新ボタンを押したときのほか、選んだ頻度（毎日・3日ごと・毎週）で自動的に取り直します。自動で取り直したときに初めて提案されたアーティストがいれば、1件の通知にまとめてお知らせします
+- ホーム画面のウィジェット（Jetpack Glance）
+- データはすべて端末内（`files/state.json`）に保存します
+
+## 構成
+
+- アプリ: Kotlin、Jetpack Compose、WorkManager、OkHttp
+- おすすめの中継: `server/`（Cloudflare Workers）。AI の API キーをアプリに入れないために、AI への問い合わせはこの中継を通しています。使う AI は差し替えられる作りにしていて、今は Gemini を使っています。詳しくは [`server/README.md`](server/README.md) を参照してください
 
 ## ビルド
 
+JDK 21 が必要です（Java 25 では Gradle 8.14 が動きません）。
+
 ```bash
-./gradlew verify          # lint・単体テスト・APK のビルドをまとめて
-./gradlew assembleDebug   # APK だけ
+./gradlew verify          # lint・単体テスト・APK のビルドをまとめて実行
+./gradlew assembleDebug   # APK だけをビルド
 ```
 
-JDK 21 が必要（Java 25 では Gradle 8.14 が動かない）。push すると GitHub Actions が同じ検証を走らせ、APK を成果物（app-debug）に置く。
-
-APK は `app/build/outputs/apk/debug/app-debug.apk` に出力される。
+APK は `app/build/outputs/apk/debug/app-debug.apk` に出力されます。push すると GitHub Actions が同じ検証を実行し、APK を成果物（app-debug）として保存します。
 
 ## テスト
 
 ```bash
-./gradlew testDebugUnitTest
+./gradlew testDebugUnitTest   # アプリの単体テスト
+cd server && npm test         # 中継のテスト
 ```
 
-`CheckerTest` は実際の Apple カタログ API に問い合わせる。
+`CheckerTest` は実際の Apple のカタログ API に問い合わせます。
