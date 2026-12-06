@@ -192,7 +192,7 @@ private fun settingsColors(): SettingsColors {
     else SettingsColors(c.surfaceContainer, c.surfaceBright, c.surfaceContainerHighest, c.surfaceContainerHigh)
 }
 
-/** 設定 > 通知の確認、返信、管理 > New Releases の画面 */
+/** 設定 > 通知の確認、返信、管理 > New Music Bell の画面 */
 @Composable
 private fun DetailScreen(hintSwitch: Boolean) {
     val c = MaterialTheme.colorScheme
