@@ -1,6 +1,6 @@
 # new-release-info
 
-登録したアーティストの新譜を通知してくれる Android アプリ「New Releases」です。
+登録したアーティストの新譜を通知してくれる Android アプリ「New Music Bell」です。
 アルバム・EP・シングルに加えて、発売予定の作品も通知します。
 
 ## 機能

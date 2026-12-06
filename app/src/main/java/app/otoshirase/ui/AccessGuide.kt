@@ -192,7 +192,7 @@ private fun settingsColors(): SettingsColors {
     else SettingsColors(c.surfaceContainer, c.surfaceBright, c.surfaceContainerHighest, c.surfaceContainerHigh)
 }
 
-/** 設定 > 通知の確認、返信、管理 > New Releases の画面 */
+/** 設定 > 通知の確認、返信、管理 > New Music Bell の画面 */
 @Composable
 private fun DetailScreen(hintSwitch: Boolean) {
     val c = MaterialTheme.colorScheme
@@ -339,7 +339,7 @@ private fun sysString(@StringRes id: Int): String {
     return sys.getString(id)
 }
 
-/** ランチャーと同じ形（紺の丸にレコード）。アダプティブアイコンは painterResource で読めないので重ねて描く */
+/** ランチャーと同じ形（青の丸にロボット）。アダプティブアイコンは painterResource で読めないので重ねて描く */
 @Composable
 private fun AppIcon(modifier: Modifier, size: Dp) {
     Box(modifier.size(size).clip(CircleShape), contentAlignment = Alignment.Center) {
