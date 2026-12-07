@@ -1,7 +1,7 @@
 # new-release-info
 
 登録したアーティストの新譜（アルバム・EP・シングル、発売予定を含む）を通知する Android アプリ「New Music Bell」（2026-12-06 に「New Releases」から改名）。
-ライブ情報は規約の理由で扱わない。アプリの内部 ID（パッケージ名）は `app.otoshirase`、中継の Worker 名は `new-releases-suggest` のまま（旧称の名残。変えると端末で入れ直し・URL の変更になる）。
+ライブ情報は規約の理由で扱わない。アプリの内部 ID（パッケージ名、`applicationId`）は `app.newmusicbell`（2026-12-07 に Play へ初登録する前に `app.otoshirase` から変更。Play に登録した後は変えられない）。コードのパッケージ（`namespace`）は `app.otoshirase` のまま。中継の Worker 名は `new-releases-suggest` のまま（旧称の名残。変えると URL の変更になる）。
 
 | 知りたいこと | 場所 |
 | --- | --- |

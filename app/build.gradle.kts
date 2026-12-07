@@ -35,7 +35,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.otoshirase"
+        applicationId = "app.newmusicbell"
         minSdk = 26
         targetSdk = 36
         versionCode = appVersionCode

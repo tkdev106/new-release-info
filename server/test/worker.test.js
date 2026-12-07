@@ -212,7 +212,7 @@ test("トークンの無い Play 版は Play Integrity が通れば使え、通�
       const verdict = JSON.parse(init.body).integrity_token === "real" ? "PLAY_RECOGNIZED" : "UNRECOGNIZED_VERSION";
       return Response.json({
         tokenPayloadExternal: {
-          requestDetails: { requestPackageName: "app.otoshirase", requestHash: hash, timestampMillis: String(Date.now()) },
+          requestDetails: { requestPackageName: "app.newmusicbell", requestHash: hash, timestampMillis: String(Date.now()) },
           appIntegrity: { appRecognitionVerdict: verdict },
           deviceIntegrity: { deviceRecognitionVerdict: ["MEETS_DEVICE_INTEGRITY"] },
         },
