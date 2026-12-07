@@ -11,7 +11,7 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 # Gemini の無料枠の 1 日の回数より少し下に置き、枠が尽きて全員が使えなくなるのを防ぐ
 DAILY_LLM_LIMIT = "500"
 # Play Integrity で確かめるアプリ（PLAY_INTEGRITY_SA_KEY を secret に入れたときだけ使う）
-PLAY_PACKAGE_NAME = "app.otoshirase"
+PLAY_PACKAGE_NAME = "app.newmusicbell"
 
 # 連打の防止。1 IP あたり 10 秒に 2 回まで（Cloudflare の窓は 10 秒か 60 秒しか選べない）
 [[ratelimits]]

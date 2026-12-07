@@ -35,11 +35,11 @@ test("上限までは数え、超えたら断り、日が変わったらまた�
 
 const NOW = Date.UTC(2026, 10, 23, 0, 0, 0);
 const good = (over = {}) => ({
-  requestDetails: { requestPackageName: "app.otoshirase", requestHash: "h", timestampMillis: String(NOW - 1000), ...over.requestDetails },
+  requestDetails: { requestPackageName: "app.newmusicbell", requestHash: "h", timestampMillis: String(NOW - 1000), ...over.requestDetails },
   appIntegrity: { appRecognitionVerdict: "PLAY_RECOGNIZED", ...over.appIntegrity },
   deviceIntegrity: { deviceRecognitionVerdict: ["MEETS_DEVICE_INTEGRITY"], ...over.deviceIntegrity },
 });
-const judge = (p) => judgeVerdict(p, { packageName: "app.otoshirase", requestHash: "h", now: NOW });
+const judge = (p) => judgeVerdict(p, { packageName: "app.newmusicbell", requestHash: "h", now: NOW });
 
 test("Play から入れたアプリで、正しい端末からの新しいトークンだけを通す", () => {
   assert.deepEqual(judge(good()), { ok: true });
@@ -72,9 +72,9 @@ test("サービスアカウントで Google に問い合わせ、アクセスト
     if (JSON.parse(init.body).integrity_token === "bad") return new Response("{}", { status: 400 });
     return Response.json({ tokenPayloadExternal: good() });
   };
-  const pi = createPlayIntegrity({ serviceAccount: sa, packageName: "app.otoshirase", fetchImpl, now: () => NOW });
+  const pi = createPlayIntegrity({ serviceAccount: sa, packageName: "app.newmusicbell", fetchImpl, now: () => NOW });
   assert.deepEqual(await pi.verify("tok", "h"), { ok: true });
   assert.equal((await pi.verify("bad", "h")).ok, false);
   assert.equal(calls.filter((u) => u.startsWith("https://oauth2")).length, 1);
-  assert.match(calls[1], /\/v1\/app\.otoshirase:decodeIntegrityToken$/);
+  assert.match(calls[1], /\/v1\/app\.newmusicbell:decodeIntegrityToken$/);
 });

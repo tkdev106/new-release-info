@@ -111,5 +111,5 @@ export function createAttestation(env) {
   } catch {
     return null;
   }
-  return createPlayIntegrity({ serviceAccount: sa, packageName: env.PLAY_PACKAGE_NAME || "app.otoshirase" });
+  return createPlayIntegrity({ serviceAccount: sa, packageName: env.PLAY_PACKAGE_NAME || "app.newmusicbell" });
 }
