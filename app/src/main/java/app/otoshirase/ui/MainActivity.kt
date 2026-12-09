@@ -19,6 +19,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -132,16 +134,19 @@ private enum class Tab(@StringRes val label: Int, val icon: ImageVector) {
 private fun Root(start: Tab, openSuggestions: Boolean, askNotifications: () -> Unit) {
     val ctx = LocalContext.current
     val state by Store.state.collectAsState()
-    var tab by rememberSaveable { mutableStateOf(start) }
+    // 各ページを横のスワイプでも行き来できるようにする。開閉で作り直されても今のページは pager が覚えている
+    val pager = rememberPagerState(initialPage = start.ordinal) { Tab.entries.size }
+    val tab = Tab.entries[pager.currentPage]
     // 端末を開閉すると画面が作り直されるので、検索を開いていることを覚えておく
     var searchFor by rememberSaveable { mutableStateOf(if (openSuggestions) "" else null) }
     // 通知から開いたときは、キーボードでおすすめが隠れないよう検索欄に入らない
     var fromNotification by rememberSaveable { mutableStateOf(openSuggestions) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    fun go(t: Tab) { scope.launch { pager.animateScrollToPage(t.ordinal) } }
 
     // 最初のタブ以外で戻ると、いきなりアプリが閉じて驚くので、まず最初のタブに戻す
-    BackHandler(enabled = tab != Tab.Releases && searchFor == null) { tab = Tab.Releases }
+    BackHandler(enabled = tab != Tab.Releases && searchFor == null) { go(Tab.Releases) }
 
     // 通知の許可は、初めてアーティストを登録したときと、よく聴くアーティストの集計を有効にしたときに求める
     var hadArtists by remember { mutableStateOf(state.artists.isNotEmpty()) }
@@ -196,19 +201,26 @@ private fun Root(start: Tab, openSuggestions: Boolean, askNotifications: () -> U
                         }
                     }
                 },
-                bottomBar = { TabBar(tab) { tab = it } },
+                bottomBar = { TabBar(tab) { go(it) } },
             ) { pad ->
-                Box(Modifier.padding(pad).fillMaxSize()) {
-                    if (checking && tab == Tab.Releases) {
-                        LinearProgressIndicator(
-                            Modifier.fillMaxWidth().height(1.dp),
-                            color = MaterialTheme.colorScheme.primary, trackColor = Color.Transparent,
-                        )
-                    }
-                    when (tab) {
-                        Tab.Releases -> ReleasesScreen(state.releases, hasArtists = state.artists.isNotEmpty()) { tab = Tab.Artists; searchFor = "" }
-                        Tab.Artists -> ArtistsScreen(state.artists, state.releases) { searchFor = "" }
-                        Tab.Plays -> PlaysScreen(state, onSearch = { searchFor = it }, onIgnore = { App.scope.launch { Store.ignorePlay(it) } })
+                HorizontalPager(
+                    pager, Modifier.padding(pad).fillMaxSize(),
+                    key = { Tab.entries[it].name }, verticalAlignment = Alignment.Top,
+                ) { page ->
+                    Box(Modifier.fillMaxSize()) {
+                        when (Tab.entries[page]) {
+                            Tab.Releases -> {
+                                ReleasesScreen(state.releases, hasArtists = state.artists.isNotEmpty()) { go(Tab.Artists); searchFor = "" }
+                                if (checking) {
+                                    LinearProgressIndicator(
+                                        Modifier.fillMaxWidth().height(1.dp),
+                                        color = MaterialTheme.colorScheme.primary, trackColor = Color.Transparent,
+                                    )
+                                }
+                            }
+                            Tab.Artists -> ArtistsScreen(state.artists, state.releases) { searchFor = "" }
+                            Tab.Plays -> PlaysScreen(state, onSearch = { searchFor = it }, onIgnore = { App.scope.launch { Store.ignorePlay(it) } })
+                        }
                     }
                 }
             }
