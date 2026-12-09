@@ -27,9 +27,15 @@ object Checker {
         val fresh = mutableListOf<Release>()
         val artists = Store.state.value.artists
         var failures = 0
-        artists.forEachIndexed { i, a ->
+        artists.chunked(AppleCatalog.BATCH).forEachIndexed { i, batch ->
             if (i > 0) delay(GAP_MS)
-            runCatching { fresh += checkArtist(a) }.onFailure { failures++ }
+            val found = runCatching { AppleCatalog.discographies(batch.map { it.id }) }
+                .getOrElse { failures += batch.size; return@forEachIndexed }
+            batch.forEach { a ->
+                // カタログから消えたアーティストは、以前の 1 組ずつの問い合わせと同じく「作品なし」として扱う
+                val disco = found[a.id] ?: AppleCatalog.Discography(null, emptyList())
+                runCatching { fresh += checkArtist(a, disco) }.onFailure { failures++ }
+            }
         }
         // 1 組も確かめられなかったのに「確認しました」と見せないため、確認日時を進めずに失敗として返す
         val allFailed = artists.isNotEmpty() && failures == artists.size
@@ -49,9 +55,10 @@ object Checker {
     }
 
     /** @return 新着として通知すべきリリース */
-    suspend fun checkArtist(a: Artist): List<Release> {
+    suspend fun checkArtist(a: Artist): List<Release> = checkArtist(a, AppleCatalog.discography(a.id))
+
+    private suspend fun checkArtist(a: Artist, disco: AppleCatalog.Discography): List<Release> {
         refreshImage(a)
-        val disco = AppleCatalog.discography(a.id)
         val items = disco.albums
         val today = LocalDate.now()
         var fresh = emptyList<Release>()
