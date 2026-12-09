@@ -54,6 +54,18 @@ class CheckerTest {
     }
 
     @Test
+    fun `まとめて引いても 1 組ずつ引いたときと同じ作品が取れる`() = runBlocking {
+        val ids = listOf(1303389435L, 295201343L) // Laura day romance, ASIAN KUNG-FU GENERATION
+        val batch = AppleCatalog.discographies(ids)
+        ids.forEach { id ->
+            assertEquals(
+                AppleCatalog.discography(id).albums.map { it.collectionId }.toSet(),
+                batch.getValue(id).albums.map { it.collectionId }.toSet(),
+            )
+        }
+    }
+
+    @Test
     fun playSplitting() = runBlocking {
         Store.initForTest(File.createTempFile("state", ".json"))
         Store.recordPlay("Wednesday feat. MJ Lenderman", "com.apple.android.music")

@@ -43,12 +43,15 @@ object AppleCatalog {
         val primaryGenreName: String? = null,
     )
 
-    private suspend fun get(path: String, params: Map<String, String>): Resp = withContext(Dispatchers.IO) {
+    private suspend fun get(path: String, params: Map<String, String>, fresh: Boolean = false): Resp = withContext(Dispatchers.IO) {
         val url = "https://itunes.apple.com/$path".toHttpUrl().newBuilder().apply {
             params.forEach { (k, v) -> addQueryParameter(k, v) }
             val locale = Locale.getDefault()
             addQueryParameter("country", country(locale))
             addQueryParameter("lang", lang(locale))
+            // Apple の配信網は同じ URL の結果を最大 24 時間使い回す（Cache-Control: max-age=86400）。
+            // そのままだと発売された作品が丸 1 日見えず、発売日の通知を逃す。URL を毎回変えて新しい結果を取る
+            if (fresh) addQueryParameter("t", (System.currentTimeMillis() / 60_000).toString())
         }.build()
         val req = Request.Builder().url(url).header("User-Agent", "Otoshirase/0.1 (Android)").build()
         http.newCall(req).execute().use { r ->
@@ -73,12 +76,46 @@ object AppleCatalog {
     /** アーティスト自身の情報（ジャンルなど）と、アルバム/EP/シングル一覧（新しい順とは限らない） */
     data class Discography(val artist: Item?, val albums: List<Item>)
 
-    suspend fun discography(artistId: Long): Discography {
-        val results = get("lookup", mapOf("id" to artistId.toString(), "entity" to "album", "limit" to "200")).results
-        return Discography(
-            artist = results.firstOrNull { it.wrapperType == "artist" },
-            albums = results.filter { it.wrapperType == "collection" && it.collectionId != null },
-        )
+    suspend fun discography(artistId: Long): Discography =
+        discographies(listOf(artistId))[artistId] ?: Discography(null, emptyList())
+
+    /** 一度に問い合わせるアーティストの数。結果は 1 組あたり最大 200 件なので、応答が大きくなりすぎない数にする */
+    const val BATCH = 10
+
+    /**
+     * 複数のアーティストをまとめて 1 回で引く。1 組ずつだと回数制限のために間を空ける必要があり、
+     * 登録が多いと更新に何分もかかるため。カタログに無い ID は結果に含めない
+     */
+    suspend fun discographies(artistIds: List<Long>): Map<Long, Discography> {
+        val results = get(
+            "lookup",
+            mapOf("id" to artistIds.joinToString(","), "entity" to "album", "limit" to "200"),
+            fresh = true,
+        ).results
+        return groupByArtist(results)
+    }
+
+    /**
+     * 結果はアーティストの行の後ろにその人の作品が続く並び。共演作は作品の artistId が別人のことがあるので、
+     * artistId ではなく並び順で分ける
+     */
+    fun groupByArtist(results: List<Item>): Map<Long, Discography> {
+        val out = LinkedHashMap<Long, Discography>()
+        var current: Item? = null
+        val albums = mutableListOf<Item>()
+        fun flush() {
+            val a = current ?: return
+            a.artistId?.let { out[it] = Discography(a, albums.toList()) }
+            albums.clear()
+        }
+        results.forEach { item ->
+            when {
+                item.wrapperType == "artist" -> { flush(); current = item }
+                item.wrapperType == "collection" && item.collectionId != null && current != null -> albums += item
+            }
+        }
+        flush()
+        return out
     }
 
     suspend fun albums(artistId: Long): List<Item> = discography(artistId).albums
